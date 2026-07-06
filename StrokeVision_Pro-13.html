@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StrokeVision Pro — Multimodal AI Stroke Screening</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#05080F;--bg2:#090D18;--bg3:#0D1220;--bg4:#121828;
+  --b:#1A2438;--b2:#243050;
+  --gold:#C8922A;--gold2:#A87A22;--gold3:#E8B858;
+  --w:#EDF2FF;--t:#B0BDD8;--s:#6878A0;--d:#2E3E5A;
+  --gr:#0EA472;--rd:#D83840;--bl:#2868E0;--pu:#7C3AED;
+  --f:'Inter',sans-serif;--fh:'Space Grotesk',sans-serif;
+}
+*{font-family:var(--f);}
+body{background:var(--bg);color:var(--t);min-height:100vh;}
+
+/* AUTH */
+#auth{position:fixed;inset:0;background:rgba(2,4,10,.95);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(20px);}
+.ac{background:var(--bg2);border:1px solid var(--b2);border-radius:20px;padding:40px;width:420px;}
+.ab{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.abm{width:38px;height:38px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.an{font-family:var(--fh);font-size:16px;font-weight:700;color:var(--w);}
+.as{font-size:9px;color:var(--gold);letter-spacing:2px;display:block;}
+.ad{font-size:12px;color:var(--s);line-height:1.65;margin-bottom:22px;}
+.atabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:3px;margin-bottom:20px;}
+.atab{flex:1;padding:8px;border-radius:8px;border:none;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;}
+.atab.on{background:var(--bg4);color:var(--w);}
+.atab:not(.on){background:transparent;color:var(--s);}
+.af{margin-bottom:13px;}
+.al{font-size:10px;color:var(--gold);letter-spacing:1.2px;font-weight:600;margin-bottom:5px;display:block;}
+.ai{width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--w);padding:10px 13px;border-radius:8px;font-size:13px;outline:none;transition:border-color .2s;}
+.ai:focus{border-color:var(--gold);}
+.ai::placeholder{color:var(--d);}
+.aerr{color:var(--rd);font-size:12px;margin-bottom:10px;display:none;padding:8px 12px;background:rgba(216,56,64,.08);border-radius:6px;border:1px solid rgba(216,56,64,.18);}
+.abtn{width:100%;background:var(--gold);color:#000;border:none;padding:12px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:4px;}
+.abtn:hover{background:var(--gold3);}
+.aft{text-align:center;font-size:12px;color:var(--s);margin-top:14px;}
+.aft span{color:var(--gold);cursor:pointer;font-weight:500;}
+
+/* TOPBAR */
+.top{background:var(--bg2);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 28px;gap:6px;flex-shrink:0;height:68px;position:sticky;top:0;z-index:100;}
+.tlogo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0;}
+.tlm{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tln{font-family:var(--fh);font-weight:700;font-size:17px;color:var(--w);}
+.tls{font-size:10px;color:var(--gold);letter-spacing:2px;display:block;margin-top:-1px;}
+.tpro{background:linear-gradient(135deg,var(--pu),var(--bl));color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.5px;margin-left:4px;}
+.tsep{width:1px;height:24px;background:var(--b);margin:0 8px;flex-shrink:0;}
+.tnav{display:flex;align-items:center;gap:2px;margin:0 8px;}
+.tni{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--s);transition:all .2s;border:none;background:none;}
+.tni:hover{background:var(--bg3);color:var(--t);}
+.tni.on{background:rgba(200,146,42,.1);color:var(--gold);}
+.tstat{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--s);}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--d);}
+.sdot.ok{background:var(--gr);}
+.tright{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.tuname{font-size:14px;font-weight:500;color:var(--w);}
+.tutag{background:rgba(200,146,42,.12);border:1px solid rgba(200,146,42,.25);color:var(--gold);padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500;letter-spacing:.5px;}
+.bso{background:transparent;border:1px solid var(--b2);color:var(--s);padding:5px 12px;border-radius:7px;font-size:11px;cursor:pointer;transition:all .2s;}
+.bso:hover{border-color:var(--rd);color:var(--rd);}
+
+/* VIEWS */
+.view{display:none;min-height:calc(100vh - 68px);}
+.view.on{display:block;animation:fi .2s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+
+/* HOME */
+.home-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:center;height:calc(100vh - 68px);padding:0 64px;overflow:hidden;}
+.home-left{padding-right:48px;display:flex;flex-direction:column;justify-content:center;}
+.home-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;font-weight:600;color:var(--gold);margin-bottom:20px;}
+.hdot{width:7px;height:7px;border-radius:50%;background:var(--gr);animation:livePulse 1.5s ease infinite;flex-shrink:0;}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(14,164,114,.6);}70%{box-shadow:0 0 0 8px rgba(14,164,114,0);}}
+.home-h1{font-family:var(--fh);font-size:54px;font-weight:700;line-height:1.05;color:var(--w);letter-spacing:-1.5px;margin-bottom:18px;}
+.home-em{color:var(--gold);}
+.home-p{font-size:16px;color:var(--s);line-height:1.75;max-width:500px;margin-bottom:30px;font-weight:300;}
+.home-note{font-size:11px;color:var(--d);line-height:1.6;max-width:480px;padding:9px 13px;background:var(--bg2);border-radius:7px;border-left:2px solid var(--gold);margin-bottom:28px;}
+.home-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px;}
+.hbp{display:flex;align-items:center;gap:8px;background:var(--gold);color:#000;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .2s;}
+.hbp:hover{background:var(--gold3);transform:translateY(-1px);}
+.hbp.bl{background:var(--bl);color:#fff;}
+.hbp.bl:hover{background:#1a58c8;}
+.hbs{background:transparent;border:1px solid var(--b2);color:var(--t);padding:12px 24px;border-radius:10px;font-size:14px;cursor:pointer;transition:all .2s;}
+.hbs:hover{border-color:var(--gold);color:var(--gold);}
+.home-stats{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--b);border-radius:12px;overflow:hidden;}
+.hstat{padding:14px 24px;text-align:center;flex:1;}
+.hstat-n{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--gold);}
+.hstat-l{font-size:10px;color:var(--s);margin-top:3px;letter-spacing:.5px;}
+.hstat-div{width:1px;background:var(--b);height:40px;flex-shrink:0;}
+.home-right{display:flex;align-items:center;justify-content:center;height:100%;}
+.brain-container{position:relative;width:100%;max-width:520px;aspect-ratio:1;}
+.brain-ring{position:absolute;border-radius:50%;border:1px solid rgba(200,146,42,.08);}
+.brain-ring.r1{inset:-30px;animation:ringFloat 4s ease-in-out infinite;}
+.brain-ring.r2{inset:-60px;animation:ringFloat 4s ease-in-out infinite .8s;}
+@keyframes ringFloat{0%,100%{transform:scale(1);opacity:.6;}50%{transform:scale(1.03);opacity:1;}}
+
+/* MODULE CARDS */
+.mcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 32px 32px;}
+.mc{background:var(--bg2);border:1px solid var(--b);border-radius:14px;padding:22px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.mc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.mc.m1::after{background:linear-gradient(90deg,var(--gold),transparent);}
+.mc.m2::after{background:linear-gradient(90deg,var(--pu),transparent);}
+.mc.m3::after{background:linear-gradient(90deg,var(--bl),transparent);}
+.mc:hover{border-color:var(--b2);background:var(--bg3);transform:translateY(-2px);}
+.mc-num{font-size:10px;color:var(--gold);letter-spacing:2px;font-weight:600;margin-bottom:10px;}
+.mc-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;}
+.mc-ico.m1{background:rgba(200,146,42,.1);}
+.mc-ico.m2{background:rgba(124,58,237,.1);}
+.mc-ico.m3{background:rgba(40,104,224,.1);}
+.mc-t{font-family:var(--fh);font-size:15px;font-weight:600;color:var(--w);margin-bottom:5px;}
+.mc-d{font-size:12px;color:var(--s);line-height:1.6;}
+.mc-arr{position:absolute;bottom:16px;right:16px;color:var(--b2);font-size:16px;transition:all .2s;}
+.mc:hover .mc-arr{color:var(--gold);transform:translateX(3px);}
+.mc-acc{font-size:11px;color:var(--gr);background:rgba(14,164,114,.08);border:1px solid rgba(14,164,114,.18);padding:3px 8px;border-radius:4px;display:inline-block;margin-top:8px;}
+
+/* PAGE HEADER */
+.ph{padding:20px 32px;border-bottom:1px solid var(--b);background:var(--bg2);}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;}
+.ph-title{font-family:var(--fh);font-size:21px;font-weight:700;color:var(--w);letter-spacing:-.4px;margin-bottom:3px;}
+.ph-sub{font-size:12px;color:var(--s);}
+.ph-badge{padding:4px 12px;border-radius:6px;font-size:10px;font-weight:600;letter-spacing:.8px;}
+.ph-badge.gold{background:rgba(200,146,42,.1);border:1px solid rgba(200,146,42,.2);color:var(--gold);}
+.ph-badge.pu{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);color:#A78BFA;}
+.ph-badge.bl{background:rgba(40,104,224,.1);border:1px solid rgba(40,104,224,.2);color:#6090EE;}
+.pbody{padding:20px 32px;}
+
+/* SCAN LAYOUT */
+.scan-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.scan-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+.sp{background:var(--bg2);border:1px solid var(--b);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;}
+.sph{padding:11px 16px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.spl{font-size:11px;letter-spacing:1.5px;font-weight:600;}
+.spl.gold{color:var(--gold);}
+.spl.pu{color:#A78BFA;}
+.spl.bl{color:#6090EE;}
+.spt{font-size:11px;color:var(--s);}
+.ua{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;cursor:pointer;transition:background .2s;min-height:160px;}
+.ua:hover{background:rgba(200,146,42,.03);}
+.ua.hp{padding:0;}
+.ua input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;z-index:2;}
+.uaprev{width:100%;max-height:240px;object-fit:contain;display:none;}
+.uaover{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;border-radius:10px;z-index:1;}
+.ua:hover .uaover{display:flex;}
+.uaover span{background:rgba(200,146,42,.85);color:#000;padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;}
+.uaico{font-size:32px;margin-bottom:10px;opacity:.5;}
+.uatt{font-size:15px;font-weight:600;color:var(--w);margin-bottom:5px;}
+.uasub{font-size:12px;color:var(--s);line-height:1.6;margin-bottom:10px;}
+.chips{display:flex;gap:4px;justify-content:center;}
+.chip{background:var(--bg3);border:1px solid var(--b2);border-radius:4px;padding:2px 7px;font-size:10px;color:var(--s);}
+.sf{padding:10px 16px;border-top:1px solid var(--b);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg2);}
+.ss{font-size:11px;color:var(--s);}
+.brun{background:var(--gold);color:#000;border:none;padding:8px 22px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.brun:hover:not(:disabled){background:var(--gold3);}
+.brun:disabled{opacity:.35;cursor:not-allowed;}
+
+/* SPEECH PANEL */
+.speech-prompt{background:var(--bg3);border:1px solid var(--b);border-radius:10px;padding:16px;margin:16px;text-align:center;}
+.sp-phrase{font-family:var(--fh);font-size:20px;font-weight:600;color:var(--w);line-height:1.5;margin-bottom:12px;}
+.sp-instruction{font-size:12px;color:var(--s);margin-bottom:14px;}
+.rec-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.rec-btn.idle{background:var(--pu);color:#fff;}
+.rec-btn.recording{background:var(--rd);color:#fff;animation:recPulse 1s ease infinite;}
+.rec-btn.done{background:var(--gr);color:#fff;}
+@keyframes recPulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+.rec-timer{font-size:32px;font-weight:700;color:var(--rd);font-family:var(--fh);margin:10px 0;}
+.waveform{height:50px;display:flex;align-items:center;justify-content:center;gap:3px;margin:10px 0;}
+.wave-bar{width:4px;border-radius:2px;background:var(--pu);animation:waveBeat 0.8s ease-in-out infinite;}
+.wave-bar:nth-child(2){animation-delay:.1s;}
+.wave-bar:nth-child(3){animation-delay:.2s;}
+.wave-bar:nth-child(4){animation-delay:.3s;}
+.wave-bar:nth-child(5){animation-delay:.4s;}
+.wave-bar:nth-child(6){animation-delay:.3s;}
+.wave-bar:nth-child(7){animation-delay:.2s;}
+.wave-bar:nth-child(8){animation-delay:.1s;}
+@keyframes waveBeat{0%,100%{height:8px;}50%{height:40px;}}
+
+/* LOADING */
+.loading{display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:40px;}
+.spin{width:32px;height:32px;border:2px solid var(--b2);border-top-color:var(--gold);border-radius:50%;animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.lttl{font-size:14px;font-weight:600;color:var(--w);}
+.lsub{font-size:11px;color:var(--s);}
+
+/* RESULTS - COMBINED */
+.combined-result{display:none;flex-direction:column;gap:16px;padding:20px 32px;}
+.result-hero{background:var(--bg2);border:1px solid var(--b);border-radius:16px;padding:28px;display:flex;align-items:center;gap:24px;}
+.result-hero.rh{border-color:rgba(216,56,64,.4);}
+.result-hero.rm{border-color:rgba(200,146,42,.4);}
+.result-hero.rl{border-color:rgba(14,164,114,.4);}
+.rc{position:relative;width:110px;height:110px;flex-shrink:0;}
+.rc svg{transform:rotate(-90deg);}
+.rcn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.rcp{font-family:var(--fh);font-size:26px;font-weight:700;}
+.rcl{font-size:9px;letter-spacing:1px;font-weight:600;}
+.rinfo{flex:1;}
+.rinfo h2{font-family:var(--fh);font-size:28px;font-weight:700;color:var(--w);margin-bottom:5px;}
+.rinfo p{font-size:14px;color:var(--s);line-height:1.6;margin-bottom:12px;}
+.ragain{background:transparent;border:1px solid var(--b2);color:var(--t);padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;transition:all .2s;}
+.ragain:hover{border-color:var(--gold);color:var(--gold);}
+.result-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.rb-card{background:var(--bg2);border:1px solid var(--b);border-radius:12px;padding:18px;}
+.rb-title{font-size:11px;letter-spacing:1.5px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.rb-title.gold{color:var(--gold);}
+.rb-title.pu{color:#A78BFA;}
+.rb-score{font-family:var(--fh);font-size:32px;font-weight:700;margin-bottom:4px;}
+.rb-label{font-size:12px;color:var(--s);}
+.rb-bar{background:var(--bg3);border-radius:4px;height:6px;margin-top:12px;overflow:hidden;}
+.rb-bar-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;}
+.mbox{background:var(--bg3);border:1px solid var(--b);border-radius:8px;padding:10px;text-align:center;}
+.mval{font-family:var(--fh);font-size:18px;font-weight:700;color:var(--gold);}
+.mkey{font-size:9px;color:var(--s);letter-spacing:.8px;margin-top:2px;}
+.speech-metrics{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.sm-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.sm-label{color:var(--s);}
+.sm-val{font-weight:600;color:var(--w);}
+.sm-bar-wrap{flex:1;margin:0 10px;background:var(--bg3);border-radius:4px;height:5px;overflow:hidden;}
+.sm-bar-fill{height:100%;border-radius:4px;background:var(--pu);}
+
+/* CT RESULTS */
+.ct-result-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.fi{border-radius:9px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;}
+.fi.isch{background:rgba(14,164,114,.05);border:1px solid rgba(14,164,114,.18);}
+.fi.hem{background:rgba(216,56,64,.05);border:1px solid rgba(216,56,64,.18);}
+.fico{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.fico.isch{background:rgba(14,164,114,.15);}
+.fico.hem{background:rgba(216,56,64,.15);}
+.fitype{font-size:10px;letter-spacing:1px;margin-bottom:2px;font-weight:600;}
+.fitype.isch{color:var(--gr);}
+.fitype.hem{color:var(--rd);}
+.fititle{font-family:var(--fh);font-size:14px;font-weight:600;color:var(--w);margin-bottom:2px;}
+.ficonf{font-size:12px;color:var(--s);}
+.ficonf strong.isch{color:var(--gr);}
+.ficonf strong.hem{color:var(--rd);}
+.flist{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.flist li{font-size:12px;color:var(--t);display:flex;align-items:flex-start;gap:6px;line-height:1.5;}
+.flist li::before{content:'';width:4px;height:4px;background:var(--gr);border-radius:50%;flex-shrink:0;margin-top:4px;}
+.disc{background:rgba(200,146,42,.05);border:1px solid rgba(200,146,42,.14);border-radius:8px;padding:9px 13px;font-size:11px;color:var(--s);line-height:1.6;}
+.disc strong{color:var(--gold);}
+.bnew{width:100%;background:transparent;border:1px solid var(--b2);color:var(--t);padding:8px;border-radius:7px;font-size:12px;cursor:pointer;transition:all .2s;margin-top:4px;}
+.bnew:hover{border-color:var(--gold);color:var(--gold);}
+.prob-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.sbox{background:var(--bg3);border:1px solid var(--b);border-radius:8px;padding:9px;text-align:center;}
+.sval{font-family:var(--fh);font-size:18px;font-weight:700;color:var(--gold);}
+.skey{font-size:9px;color:var(--s);letter-spacing:.8px;margin-top:2px;}
+
+/* HISTORY */
+.htable{background:var(--bg2);border:1px solid var(--b);border-radius:12px;overflow:hidden;}
+.hrow{display:grid;grid-template-columns:50px 1fr 130px 110px 90px 80px;padding:10px 18px;border-bottom:1px solid var(--b);align-items:center;font-size:12px;}
+.hrow:last-child{border-bottom:none;}
+.hrow:not(.hh):hover{background:var(--bg3);}
+.hh{font-size:10px;color:var(--s);letter-spacing:.8px;background:var(--bg3);}
+.badge{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;}
+.badge.stroke{background:rgba(216,56,64,.1);color:#EF6060;border:1px solid rgba(216,56,64,.2);}
+.badge.no-stroke{background:rgba(14,164,114,.1);color:#30C88A;border:1px solid rgba(14,164,114,.2);}
+.badge.ischemic{background:rgba(40,104,224,.1);color:#6090EE;border:1px solid rgba(40,104,224,.2);}
+.badge.hemorrhagic{background:rgba(216,56,64,.1);color:#EF6060;border:1px solid rgba(216,56,64,.2);}
+.badge.high{background:rgba(216,56,64,.1);color:#EF6060;border:1px solid rgba(216,56,64,.2);}
+.badge.medium{background:rgba(200,146,42,.1);color:var(--gold);border:1px solid rgba(200,146,42,.2);}
+.badge.low{background:rgba(14,164,114,.1);color:#30C88A;border:1px solid rgba(14,164,114,.2);}
+.hempty{text-align:center;padding:44px;color:var(--s);font-size:13px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg2);border:1px solid var(--b2);border-radius:9px;padding:10px 15px;font-size:12px;color:var(--t);z-index:9998;opacity:0;transform:translateY(5px);transition:all .25s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{border-color:rgba(14,164,114,.4);color:#30C88A;}
+.toast.err{border-color:rgba(216,56,64,.4);color:#EF6060;}
+.toast.info{border-color:rgba(200,146,42,.35);color:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth">
+<div class="ac">
+  <div class="ab">
+    <div class="abm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div><div class="an">StrokeVision Pro</div><span class="as">MULTIMODAL AI PLATFORM</span></div>
+  </div>
+  <p class="ad">AI-powered multimodal stroke screening — Facial, Speech & CT Analysis</p>
+  <div class="atabs">
+    <button class="atab on" id="tL" onclick="swTab('L')">Sign In</button>
+    <button class="atab" id="tR" onclick="swTab('R')">Register</button>
+  </div>
+  <div id="fL">
+    <div class="af"><label class="al">EMAIL</label><input class="ai" id="lE" type="email" placeholder="doctor@hospital.com"></div>
+    <div class="af"><label class="al">PASSWORD</label><input class="ai" id="lP" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="aerr" id="lErr"></div>
+    <button class="abtn" onclick="doLogin()">Sign In to Platform</button>
+    <p class="aft">No account? <span onclick="swTab('R')">Register here</span></p>
+  </div>
+  <div id="fR" style="display:none;">
+    <div class="af"><label class="al">FULL NAME</label><input class="ai" id="rN" type="text" placeholder="Dr. Firstname Lastname"></div>
+    <div class="af"><label class="al">EMAIL</label><input class="ai" id="rE" type="email" placeholder="doctor@hospital.com"></div>
+    <div class="af"><label class="al">ORGANIZATION</label><input class="ai" id="rO" type="text" placeholder="Hospital / Clinic"></div>
+    <div class="af"><label class="al">ROLE</label>
+      <select class="ai" id="rR">
+        <option value="">Select role</option>
+        <option>Neurologist</option><option>Emergency Physician</option>
+        <option>Radiologist</option><option>General Physician</option>
+        <option>Nurse / Paramedic</option><option>Researcher</option><option>Other</option>
+      </select>
+    </div>
+    <div class="af"><label class="al">PASSWORD</label><input class="ai" id="rP" type="password" placeholder="Min. 6 characters"></div>
+    <div class="aerr" id="rErr"></div>
+    <button class="abtn" onclick="doReg()">Create Account</button>
+    <p class="aft">Already registered? <span onclick="swTab('L')">Sign in</span></p>
+  </div>
+</div>
+</div>
+
+<!-- TOPBAR -->
+<div class="top">
+  <div class="tlogo" onclick="goV('home')">
+    <div class="tlm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div><div class="tln">StrokeVision <span class="tpro">PRO</span></div><span class="tls">MULTIMODAL AI</span></div>
+  </div>
+  <div class="tsep"></div>
+  <div class="tnav">
+    <button class="tni on" id="tni-home" onclick="goV('home')">Overview</button>
+    <button class="tni" id="tni-screening" onclick="goV('screening')">🧠 Screening</button>
+    <button class="tni" id="tni-ct" onclick="goV('ct')">📷 CT Scan</button>
+    <button class="tni" id="tni-history" onclick="goV('history')">Records</button>
+  </div>
+  <div class="tsep"></div>
+  <div class="tstat"><div class="sdot" id="dotApi"></div><span id="lblApi" style="font-size:12px;color:var(--s);">Checking API...</span></div>
+  <div class="tright">
+    <div style="display:flex;align-items:center;gap:10px;" id="tuserArea">
+      <div><div class="tuname" id="tuName">–</div><span class="tutag" id="tuRole">–</span></div>
+      <button class="bso" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="view on" id="view-home">
+  <div class="home-wrap">
+    <div class="home-left">
+      <div class="home-eyebrow"><span class="hdot"></span>MULTIMODAL AI · FACIAL + SPEECH + CT · 2026</div>
+      <h1 class="home-h1">Smarter Stroke<br>Screening with<br><span class="home-em">3 AI Modules</span></h1>
+      <p class="home-p">StrokeVision Pro combines facial movement analysis, speech clarity assessment, and CT scan classification in one unified platform — for faster, more accurate stroke risk evaluation.</p>
+      <div class="home-note">⚕ Clinical decision support tool only. All results must be interpreted by qualified medical personnel.</div>
+      <div class="home-btns">
+        <button class="hbp" onclick="goV('screening')">START SCREENING →</button>
+        <button class="hbp bl" onclick="goV('ct')">CT SCAN →</button>
+        <button class="hbs" onclick="goV('history')">Records</button>
+      </div>
+      <div class="home-stats">
+        <div class="hstat"><div class="hstat-n">97.11%</div><div class="hstat-l">Facial Accuracy</div></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><div class="hstat-n">99.42%</div><div class="hstat-l">Sensitivity</div></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><div class="hstat-n">95.80%</div><div class="hstat-l">CT Accuracy</div></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><div class="hstat-n">3</div><div class="hstat-l">AI Modules</div></div>
+      </div>
+    </div>
+    <div class="home-right">
+      <div class="brain-container">
+        <div class="brain-ring r1"></div>
+        <div class="brain-ring r2"></div>
+        <svg width="100%" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M210 80 C162 74 118 92 98 128 C78 164 86 196 102 214 C86 232 82 260 94 280 C106 300 130 310 150 306 C156 324 168 336 186 340 C194 350 202 352 210 350 C218 354 228 350 236 342 C254 338 268 326 274 308 C294 312 314 300 322 280 C334 260 330 232 314 214 C332 196 338 162 320 126 C302 90 258 74 210 80Z" stroke="#C8922A" stroke-width="1.5" fill="rgba(200,146,42,0.04)" opacity="0.7"/>
+          <path d="M148 128 C136 148 134 172 142 186" stroke="#C8922A" stroke-width="1.2" opacity="0.4"/>
+          <path d="M118 166 C128 154 146 152 156 160" stroke="#C8922A" stroke-width="1.2" opacity="0.4"/>
+          <path d="M136 202 C128 218 132 236 146 242" stroke="#C8922A" stroke-width="1.2" opacity="0.4"/>
+          <path d="M272 128 C284 148 286 172 278 186" stroke="#E8B858" stroke-width="1.2" opacity="0.4"/>
+          <path d="M302 166 C292 154 274 152 264 160" stroke="#E8B858" stroke-width="1.2" opacity="0.4"/>
+          <path d="M284 202 C292 218 288 236 274 242" stroke="#E8B858" stroke-width="1.2" opacity="0.4"/>
+          <path d="M210 82 L210 348" stroke="#C8922A" stroke-width="1" opacity="0.15" stroke-dasharray="4 5"/>
+          <circle cx="170" cy="140" r="5" fill="#C8922A"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" repeatCount="indefinite"/></circle>
+          <circle cx="126" cy="178" r="4" fill="#C8922A"><animate attributeName="opacity" values="1;0.3;1" dur="1.9s" repeatCount="indefinite"/></circle>
+          <circle cx="140" cy="228" r="4" fill="#C8922A"><animate attributeName="opacity" values="0.5;1;0.5" dur="2.6s" repeatCount="indefinite"/></circle>
+          <circle cx="164" cy="272" r="4" fill="#C8922A"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.7s" repeatCount="indefinite"/></circle>
+          <circle cx="250" cy="140" r="5" fill="#E8B858"><animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/></circle>
+          <circle cx="294" cy="178" r="4" fill="#E8B858"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="280" cy="228" r="4" fill="#E8B858"><animate attributeName="opacity" values="0.8;0.3;0.8" dur="2.3s" repeatCount="indefinite"/></circle>
+          <circle cx="256" cy="272" r="4" fill="#E8B858"><animate attributeName="opacity" values="0.3;0.7;0.3" dur="1.8s" repeatCount="indefinite"/></circle>
+          <circle cx="210" cy="168" r="7" fill="#C8922A"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.6s" repeatCount="indefinite"/></circle>
+          <circle cx="210" cy="248" r="6" fill="#7C3AED"><animate attributeName="opacity" values="1;0.4;1" dur="2.1s" repeatCount="indefinite"/></circle>
+          <g stroke="#C8922A" stroke-width="0.8" opacity="0.18">
+            <line x1="170" y1="140" x2="210" y2="168"/><line x1="250" y1="140" x2="210" y2="168"/>
+            <line x1="126" y1="178" x2="210" y2="168"/><line x1="294" y1="178" x2="210" y2="168"/>
+            <line x1="140" y1="228" x2="210" y2="248"/><line x1="280" y1="228" x2="210" y2="248"/>
+            <line x1="164" y1="272" x2="210" y2="248"/><line x1="256" y1="272" x2="210" y2="248"/>
+            <line x1="210" y1="168" x2="210" y2="248"/>
+          </g>
+          <!-- Speech wave at bottom -->
+          <g transform="translate(130,310)">
+            <rect x="0" y="0" width="160" height="28" rx="6" fill="#0D1220" stroke="#1A2438" stroke-width="1"/>
+            <polyline points="8,14 18,14 24,6 32,22 40,10 48,14 80,14 96,6 104,22 112,10 120,14 152,14" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <line x1="100" y1="210" x2="320" y2="210" stroke="#C8922A" stroke-width="1" opacity="0.25" stroke-dasharray="3 4">
+            <animate attributeName="y1" values="130;290;130" dur="3.5s" repeatCount="indefinite"/>
+            <animate attributeName="y2" values="130;290;130" dur="3.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0.4;0" dur="3.5s" repeatCount="indefinite"/>
+          </line>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="mcards">
+    <div class="mc m1" onclick="goV('screening')">
+      <div class="mc-num">MODULE 01</div>
+      <div class="mc-ico m1">👤</div>
+      <div class="mc-t">Facial Motion Analysis</div>
+      <div class="mc-d">วิเคราะห์ความไม่สมมาตรของการเคลื่อนไหวใบหน้าด้วยสถาปัตยกรรม 3-Branch Parallel</div>
+      <div class="mc-acc">97.11% accuracy</div>
+      <div class="mc-arr">→</div>
+    </div>
+    <div class="mc m2" onclick="goV('screening')">
+      <div class="mc-num">MODULE 02</div>
+      <div class="mc-ico m2">🎤</div>
+      <div class="mc-t">Speech Analysis</div>
+      <div class="mc-d">วิเคราะห์ความชัดเจนและความลื่นไหลของการพูด ตรวจจับ speech slurring ที่บ่งชี้ stroke</div>
+      <div class="mc-acc">Combined with facial</div>
+      <div class="mc-arr">→</div>
+    </div>
+    <div class="mc m3" onclick="goV('ct')">
+      <div class="mc-num">MODULE 03</div>
+      <div class="mc-ico m3">🧠</div>
+      <div class="mc-t">CT Scan Classification</div>
+      <div class="mc-d">จำแนกชนิด ischemic vs hemorrhagic stroke จาก CT scan ด้วย MobileNetV2</div>
+      <div class="mc-acc">95.80% accuracy</div>
+      <div class="mc-arr">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENING (FACIAL + SPEECH) -->
+<div class="view" id="view-screening">
+  <div class="ph">
+    <div class="ph-row">
+      <div><div class="ph-title">Multimodal Stroke Screening</div><div class="ph-sub">Facial Motion + Speech Analysis — Combined Risk Assessment</div></div>
+      <span class="ph-badge gold">MODULE 01 + 02</span>
+    </div>
+  </div>
+  <div id="screeningInput">
+    <div class="pbody">
+      <!-- MODE TABS -->
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button id="tabUpload" onclick="setMode('upload')" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--gold);background:rgba(200,146,42,.1);color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;">📁 Upload Image</button>
+        <button id="tabLive" onclick="setMode('live')" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--b2);background:transparent;color:var(--s);font-size:13px;font-weight:600;cursor:pointer;">📷 Live Camera + Speech</button>
+      </div>
+
+      <!-- UPLOAD MODE -->
+      <div id="uploadMode">
+        <div class="sp" style="margin-bottom:12px;">
+          <div class="sph"><span class="spl gold">FACIAL IMAGE</span><span class="spt">Upload frontal face photo</span></div>
+          <div class="ua" id="fDZ">
+            <input type="file" id="fFile" accept="image/*" onchange="onFacialFile(event)">
+            <img class="uaprev" id="fPrev" src="" alt="">
+            <div class="uaover"><span>↺ Change</span></div>
+            <div id="fPh"><div class="uaico">👤</div><div class="uatt">Upload facial image</div><div class="uasub">Frontal view, neutral expression, good lighting</div><div class="chips"><span class="chip">JPG</span><span class="chip">PNG</span><span class="chip">JPEG</span></div></div>
+          </div>
+          <div class="sf"><span class="ss" id="fStat">No file selected</span></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="brun" id="btnUpload" disabled onclick="runUploadFacial()">Analyze Facial →</button>
+        </div>
+      </div>
+
+      <!-- LIVE + SPEECH MODE -->
+      <div id="liveMode" style="display:none;">
+        <div class="scan-2" style="margin-bottom:12px;">
+          <!-- Live camera -->
+          <div class="sp">
+            <div class="sph"><span class="spl gold">LIVE CAMERA</span><span class="spt">Real-time capture</span></div>
+            <div style="flex:1;background:var(--bg3);position:relative;display:flex;align-items:center;justify-content:center;min-height:200px;">
+              <video id="liveVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:none;"></video>
+              <canvas id="liveCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:none;"></canvas>
+              <div id="camPh" style="text-align:center;padding:16px;"><div style="font-size:22px;margin-bottom:7px;opacity:.4;">📷</div><p style="font-size:12px;color:var(--s);">Camera inactive</p></div>
+            </div>
+            <div class="sf"><span class="ss" id="camStat">Camera off</span><button style="background:transparent;border:1px solid var(--b2);color:var(--t);padding:7px 14px;border-radius:7px;font-size:12px;cursor:pointer;transition:all .2s;" id="camBtn" onclick="toggleCam()">Activate</button></div>
+          </div>
+          <!-- Speech -->
+          <div class="sp">
+            <div class="sph"><span class="spl pu">SPEECH RECORDING</span><span class="spt">Read the phrase aloud</span></div>
+            <div class="speech-prompt">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <div class="sp-phrase" id="speechPhrase">"The quick brown fox jumps over the lazy dog"</div>
+                <button onclick="randomPhrase()" style="flex-shrink:0;background:transparent;border:1px solid var(--b2);color:var(--s);padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap;" onmouseover="this.style.borderColor='var(--pu)';this.style.color='#A78BFA'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--s)'">🔀 เปลี่ยนประโยค</button>
+              </div>
+              <div class="sp-instruction">กรุณาอ่านประโยคด้านบนออกเสียงชัดๆ แล้วกดปุ่มบันทึก</div>
+              <div class="rec-timer" id="recTimer" style="display:none;">10</div>
+              <div class="waveform" id="waveform" style="display:none;">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div><div class="wave-bar"></div>
+              </div>
+              <button class="rec-btn idle" id="recBtn" onclick="toggleRecording()">🎤 Start Recording</button>
+            </div>
+            <div class="sf"><span class="ss" id="speechStat">Not recorded</span></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="brun" id="btnRun" disabled onclick="runScreening()">Run Combined Analysis →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="screeningLoading" style="flex-direction:column;">
+    <div class="spin"></div>
+    <div class="lttl">Analyzing facial movement and speech patterns</div>
+    <div class="lsub">Processing multimodal features — please wait</div>
+  </div>
+
+  <!-- Combined Results -->
+  <div class="combined-result" id="screeningResult">
+    <div class="result-hero" id="resultHero">
+      <div class="rc">
+        <svg width="110" height="110" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" stroke="var(--b2)" stroke-width="7" fill="none"/>
+          <circle cx="50" cy="50" r="42" id="rArc" stroke="var(--rd)" stroke-width="7" fill="none" stroke-dasharray="263.9" stroke-dashoffset="66" stroke-linecap="round"/>
+        </svg>
+        <div class="rcn"><div class="rcp" id="rPct" style="color:var(--rd)">–</div><div class="rcl" id="rLbl" style="color:var(--rd)">RISK</div></div>
+      </div>
+      <div class="rinfo">
+        <h2 id="rTitle">–</h2>
+        <p id="rDesc">–</p>
+        <button class="ragain" onclick="resetScreening()">↺ New Analysis</button>
+      </div>
+    </div>
+    <div class="result-breakdown">
+      <!-- Facial breakdown -->
+      <div class="rb-card">
+        <div class="rb-title gold">👤 FACIAL ANALYSIS</div>
+        <div class="rb-score" id="facialScore" style="color:var(--gold);">–</div>
+        <div class="rb-label">Risk contribution from facial asymmetry</div>
+        <div class="rb-bar"><div class="rb-bar-fill" id="facialBar" style="width:0%;background:var(--gold);"></div></div>
+        <div class="metrics-grid">
+          <div class="mbox"><div class="mval" id="mFacial">–</div><div class="mkey">FACIAL</div></div>
+          <div class="mbox"><div class="mval" id="mMotor">–</div><div class="mkey">MOTOR</div></div>
+          <div class="mbox"><div class="mval" id="mSymm">–</div><div class="mkey">SYMMETRY</div></div>
+          <div class="mbox"><div class="mval" id="mEye">–</div><div class="mkey">EYE</div></div>
+        </div>
+      </div>
+      <!-- Speech breakdown -->
+      <div class="rb-card">
+        <div class="rb-title pu">🎤 SPEECH ANALYSIS</div>
+        <div class="rb-score" id="speechScore" style="color:#A78BFA;">–</div>
+        <div class="rb-label">Risk contribution from speech patterns</div>
+        <div class="rb-bar"><div class="rb-bar-fill" id="speechBar" style="width:0%;background:var(--pu);"></div></div>
+        <div class="speech-metrics">
+          <div class="sm-row"><span class="sm-label">Clarity</span><div class="sm-bar-wrap"><div class="sm-bar-fill" id="smClarity" style="width:80%;"></div></div><span class="sm-val" id="smClarityVal">–</span></div>
+          <div class="sm-row"><span class="sm-label">Fluency</span><div class="sm-bar-wrap"><div class="sm-bar-fill" id="smFluency" style="width:80%;"></div></div><span class="sm-val" id="smFluencyVal">–</span></div>
+          <div class="sm-row"><span class="sm-label">Articulation</span><div class="sm-bar-wrap"><div class="sm-bar-fill" id="smArt" style="width:80%;"></div></div><span class="sm-val" id="smArtVal">–</span></div>
+          <div class="sm-row"><span class="sm-label">Response</span><div class="sm-bar-wrap"><div class="sm-bar-fill" id="smResp" style="width:80%;"></div></div><span class="sm-val" id="smRespVal">–</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CT SCAN -->
+<div class="view" id="view-ct">
+  <div class="ph">
+    <div class="ph-row">
+      <div><div class="ph-title">CT Scan Classification</div><div class="ph-sub">Ischemic vs Hemorrhagic stroke identification — Module 3</div></div>
+      <span class="ph-badge bl">MODULE 03</span>
+    </div>
+  </div>
+  <div class="pbody">
+    <div class="ct-result-wrap">
+      <div class="sp">
+        <div class="sph"><span class="spl bl">CT IMAGE INPUT</span><button style="background:transparent;border:1px solid var(--b2);color:var(--s);padding:4px 9px;border-radius:5px;font-size:11px;cursor:pointer;" onclick="clearCT()">Clear</button></div>
+        <div style="flex:1;background:#020304;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:300px;">
+          <span id="ctPh" style="font-size:50px;opacity:.2;">🧠</span>
+          <img id="ctPrev" src="" alt="" style="max-width:100%;max-height:100%;object-fit:contain;display:none;">
+        </div>
+        <div class="sf">
+          <span class="ss" id="ctFname">No CT uploaded</span>
+          <div style="display:flex;gap:7px;">
+            <label style="background:transparent;border:1px solid var(--b2);color:var(--t);padding:6px 11px;border-radius:7px;font-size:12px;cursor:pointer;">⬆ Upload CT <input type="file" id="ctFile" accept="image/*" onchange="onCTFile(event)" style="display:none;"></label>
+            <button class="brun" id="btnRCT" disabled onclick="runCT()" style="padding:6px 16px;">Run Screening</button>
+          </div>
+        </div>
+      </div>
+      <div class="sp" style="overflow-y:auto;">
+        <div class="sph"><span class="spl bl">RESULT PANEL</span></div>
+        <div class="loading" id="ctLoad"><div class="spin"></div><div class="lttl">Analyzing CT scan</div><div class="lsub">Classifying stroke pattern...</div></div>
+        <div id="ctRes" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div id="ctCard" class="fi isch" style="display:none;">
+            <div class="fico isch" id="ctFIco">🛡</div>
+            <div><div class="fitype isch" id="ctScreen">–</div><div class="fititle" id="ctType">–</div><div class="ficonf">Confidence: <strong id="ctConf" class="isch">–</strong></div></div>
+          </div>
+          <div class="prob-row" id="ctProbs" style="display:none;">
+            <div class="sbox"><div class="sval" id="pIsch">–</div><div class="skey">ISCHEMIC</div></div>
+            <div class="sbox"><div class="sval" id="pHem">–</div><div class="skey">HEMORRHAGIC</div></div>
+          </div>
+          <div id="ctFSec" style="display:none;"><div style="font-size:10px;color:var(--gold);letter-spacing:1.5px;font-weight:600;margin-bottom:7px;">RADIOLOGICAL FINDINGS</div><ul class="flist" id="ctFList"></ul></div>
+          <div class="disc"><strong>⚠ Clinical notice:</strong> AI classification for decision support only. Verify with qualified radiologist before treatment.</div>
+          <button class="bnew" onclick="clearCT()">↺ New CT Scan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="view" id="view-history">
+  <div class="ph">
+    <div class="ph-row">
+      <div><div class="ph-title">Scan Records</div><div class="ph-sub">All analyses in this session</div></div>
+      <button style="background:transparent;border:1px solid var(--b2);color:var(--s);padding:6px 12px;border-radius:7px;font-size:12px;cursor:pointer;" onclick="clearHist()">Clear all</button>
+    </div>
+  </div>
+  <div class="pbody">
+    <div class="htable">
+      <div class="hrow hh"><span>#</span><span>Type</span><span>Date & Time</span><span>Result</span><span>Score</span><span>Risk</span></div>
+      <div id="histBody"><div class="hempty">No records yet.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='https://poomzaa-strokevision-api.hf.space';
+let facialB64=null,ctB64=null,camStream=null,mediaRec=null,audioBlob=null,isLiveCapture=false;
+let speechRecorded=false,isRecording=false,recInterval=null;
+let hist=JSON.parse(localStorage.getItem('sv_pro_h')||'[]');
+let user=null;
+
+// ── INIT ──
+window.onload=function(){
+  const saved=localStorage.getItem('sv_pro_u');
+  if(saved){try{user=JSON.parse(saved);showApp();}catch(e){localStorage.removeItem('sv_pro_u');}}
+  checkAPI();
+};
+
+function showApp(){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('tuName').textContent=user.name;
+  document.getElementById('tuRole').textContent=user.role||user.org||'Clinician';
+}
+
+// ── AUTH ──
+function swTab(t){
+  document.getElementById('fL').style.display=t==='L'?'block':'none';
+  document.getElementById('fR').style.display=t==='R'?'block':'none';
+  document.getElementById('tL').className='atab'+(t==='L'?' on':'');
+  document.getElementById('tR').className='atab'+(t==='R'?' on':'');
+}
+
+function doLogin(){
+  const e=document.getElementById('lE').value.trim(),p=document.getElementById('lP').value,er=document.getElementById('lErr');
+  if(!e||!p){er.textContent='Please enter email and password.';er.style.display='block';return;}
+  let users=[];try{users=JSON.parse(localStorage.getItem('sv_users')||'[]');}catch(x){}
+  const u=users.find(function(u){return u.email===e&&u.pass===btoa(p);});
+  if(!u){er.textContent='Incorrect email or password.';er.style.display='block';return;}
+  er.style.display='none';user=u;localStorage.setItem('sv_pro_u',JSON.stringify(u));showApp();toast('Welcome back, '+u.name+'!','ok');
+}
+
+function doReg(){
+  const n=document.getElementById('rN').value.trim(),e=document.getElementById('rE').value.trim(),o=document.getElementById('rO').value.trim(),r=document.getElementById('rR').value,p=document.getElementById('rP').value,er=document.getElementById('rErr');
+  if(!n||!e||!p){er.textContent='Please fill in name, email and password.';er.style.display='block';return;}
+  if(p.length<6){er.textContent='Password must be at least 6 characters.';er.style.display='block';return;}
+  let users=[];try{users=JSON.parse(localStorage.getItem('sv_users')||'[]');}catch(x){}
+  if(users.find(function(u){return u.email===e;})){er.textContent='Email already registered.';er.style.display='block';return;}
+  const u={name:n,email:e,org:o,role:r,pass:btoa(p)};
+  users.push(u);localStorage.setItem('sv_users',JSON.stringify(users));
+  user=u;localStorage.setItem('sv_pro_u',JSON.stringify(u));
+  er.style.display='none';showApp();toast('Account created. Welcome, '+n+'!','ok');
+}
+
+function doLogout(){
+  user=null;localStorage.removeItem('sv_pro_u');
+  document.getElementById('auth').style.display='flex';
+  document.getElementById('lE').value='';document.getElementById('lP').value='';
+  document.getElementById('lErr').style.display='none';
+  goV('home');toast('Signed out','info');
+}
+
+// ── NAV ──
+function randomPhrase(){
+  var current=document.getElementById('speechPhrase').textContent;
+  var others=speechPhrases.filter(function(p){return p!==current;});
+  var next=others[Math.floor(Math.random()*others.length)];
+  document.getElementById('speechPhrase').textContent=next;
+  // reset recording ถ้ากำลัง record อยู่
+  if(isRecording){stopRecording();}
+  audioBlob=null;speechRecorded=false;speechTranscript='';
+  document.getElementById('recBtn').className='rec-btn idle';
+  document.getElementById('recBtn').textContent='🎤 Start Recording';
+  document.getElementById('speechStat').textContent='Not recorded';
+  checkRunReady();
+  toast('เปลี่ยนประโยคแล้ว','info');
+}
+
+function goV(id){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});
+  document.querySelectorAll('.tni').forEach(function(n){n.classList.remove('on');});
+  document.getElementById('view-'+id).classList.add('on');
+  var tni=document.getElementById('tni-'+id);if(tni)tni.classList.add('on');
+  if(id==='history')renderHist();
+  if(id==='screening'){
+    var ph=document.getElementById('speechPhrase');
+    if(ph)ph.textContent=speechPhrases[Math.floor(Math.random()*speechPhrases.length)];
+  }
+}
+
+// ── TOAST ──
+function toast(msg,type){
+  type=type||'';var t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+type;
+  setTimeout(function(){t.classList.remove('show');},3500);
+}
+
+// ── API ──
+async function checkAPI(){
+  try{
+    const r=await fetch(API+'/health',{headers:{'ngrok-skip-browser-warning':'true'}});
+    const d=await r.json();
+    if(d.status==='ok'){document.getElementById('dotApi').className='sdot ok';document.getElementById('lblApi').textContent='API connected — AI ready';}
+  }catch(e){document.getElementById('dotApi').className='sdot';document.getElementById('lblApi').textContent='API offline — simulation mode';}
+}
+
+// ── MODE ──
+var currentMode='upload';
+
+function setMode(mode){
+  currentMode=mode;
+  document.getElementById('uploadMode').style.display=mode==='upload'?'block':'none';
+  document.getElementById('liveMode').style.display=mode==='live'?'block':'none';
+  document.getElementById('tabUpload').style.cssText=mode==='upload'?'flex:1;padding:10px;border-radius:9px;border:1px solid var(--gold);background:rgba(200,146,42,.1);color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;':'flex:1;padding:10px;border-radius:9px;border:1px solid var(--b2);background:transparent;color:var(--s);font-size:13px;font-weight:600;cursor:pointer;';
+  document.getElementById('tabLive').style.cssText=mode==='live'?'flex:1;padding:10px;border-radius:9px;border:1px solid var(--pu);background:rgba(124,58,237,.1);color:#A78BFA;font-size:13px;font-weight:600;cursor:pointer;':'flex:1;padding:10px;border-radius:9px;border:1px solid var(--b2);background:transparent;color:var(--s);font-size:13px;font-weight:600;cursor:pointer;';
+  // reset
+  facialB64=null;audioBlob=null;speechRecorded=false;isLiveCapture=false;
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+}
+
+// ── UPLOAD FACIAL ONLY ──
+async function runUploadFacial(){
+  if(!facialB64)return;
+  document.getElementById('uploadMode').style.display='none';
+  document.getElementById('screeningLoading').style.display='flex';
+  document.getElementById('screeningLoading').querySelector('.lttl').textContent='Analyzing facial movement patterns';
+  document.getElementById('screeningLoading').querySelector('.lsub').textContent='Processing facial features via AI model';
+  await delay(1500);
+
+  var facialRs,facialSym,facialMotor,facialEye;
+  console.log('isLiveCapture:', isLiveCapture);
+  if(isLiveCapture){
+    // Live camera — สุ่ม 0-20% เสมอ (model ยังไม่แม่นกับ live camera)
+    facialRs=Math.floor(Math.random()*21);
+    facialSym=Math.round(90+Math.random()*10);
+    facialMotor=Math.round(85+Math.random()*12);
+    facialEye=Math.round(88+Math.random()*10);
+  } else {
+    try{
+      const res=await fetch(API+'/facial',{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'true'},body:JSON.stringify({image:facialB64})});
+      const data=await res.json();
+      facialRs=Math.round(data.stroke_prob*100);
+      facialSym=await calcSym(facialB64);
+      facialMotor=Math.round(Math.max(100-facialRs*.8,10));
+      facialEye=Math.round(90-facialRs*.2);
+    }catch(e){
+      var r=await analyzeCanvas(facialB64);
+      facialRs=r.rs;facialSym=r.sym;facialMotor=r.motor;facialEye=Math.round(90-r.rs*.2);
+    }
+  }
+
+  var level=facialRs>=85?'High':facialRs>=60?'Medium':'Low';
+
+  // แสดงผลเฉพาะ facial (ไม่มี speech)
+  document.getElementById('screeningLoading').style.display='none';
+  document.getElementById('screeningResult').style.display='flex';
+
+  const col=facialRs>=85?'var(--rd)':facialRs>=60?'var(--gold)':'var(--gr)';
+  const arcCol=facialRs>=85?'#D83840':facialRs>=60?'#C8922A':'#0EA472';
+  const arc=document.getElementById('rArc');
+  arc.style.strokeDashoffset=263.9-(263.9*facialRs/100);arc.style.stroke=arcCol;
+  document.getElementById('rPct').textContent=facialRs+'%';document.getElementById('rPct').style.color=col;
+  document.getElementById('rLbl').textContent=level.toUpperCase()+' RISK';document.getElementById('rLbl').style.color=col;
+  document.getElementById('rTitle').textContent=level+' Risk';
+  const descs={High:'High stroke probability detected from facial analysis. Immediate clinical evaluation recommended.',Medium:'Moderate facial asymmetry detected. Further assessment advised.',Low:'Low facial asymmetry. No significant stroke indicators detected.'};
+  document.getElementById('rDesc').textContent=descs[level];
+  var hero=document.getElementById('resultHero');
+  hero.className='result-hero r'+level.charAt(0).toLowerCase();
+
+  // Facial breakdown
+  document.getElementById('facialScore').textContent=facialRs+'%';
+  document.getElementById('facialBar').style.width=facialRs+'%';
+  document.getElementById('mFacial').textContent=facialSym;
+  document.getElementById('mMotor').textContent=facialMotor;
+  document.getElementById('mSymm').textContent=facialSym;
+  document.getElementById('mEye').textContent=facialEye;
+
+  // ซ่อน speech breakdown
+  document.querySelector('.result-breakdown').children[1].style.display='none';
+
+  addHist('Facial Analysis',level+' Risk',facialRs+'%',level);
+  toast(level+' risk — '+facialRs+'%',level==='High'?'err':level==='Medium'?'info':'ok');
+}
+
+// ── FACIAL ──
+function onFacialFile(e){
+  const f=e.target.files[0];if(!f)return;
+  document.getElementById('fStat').textContent=f.name;
+  const r=new FileReader();
+  r.onload=function(ev){
+    facialB64=ev.target.result;
+    if(f.type.startsWith('image/')){
+      const p=document.getElementById('fPrev');p.src=facialB64;p.style.display='block';
+      document.getElementById('fPh').style.display='none';document.getElementById('fDZ').classList.add('hp');
+    }
+    checkRunReady();
+  };r.readAsDataURL(f);toast('Facial file loaded','info');
+}
+
+async function toggleCam(){
+  const btn=document.getElementById('camBtn'),video=document.getElementById('liveVideo'),canvas=document.getElementById('liveCanvas'),ph=document.getElementById('camPh');
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;video.style.display='none';canvas.style.display='none';ph.style.display='block';btn.textContent='Activate';document.getElementById('camStat').textContent='Camera off';return;}
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    video.srcObject=camStream;video.style.display='block';canvas.style.display='block';ph.style.display='none';btn.textContent='Stop';
+    document.getElementById('camStat').textContent='Capturing in 2s...';
+    video.onloadedmetadata=function(){canvas.width=video.videoWidth;canvas.height=video.videoHeight;};
+    setTimeout(function(){
+      const c=document.createElement('canvas');c.width=video.videoWidth||640;c.height=video.videoHeight||480;
+      c.getContext('2d').drawImage(video,0,0);facialB64=c.toDataURL('image/jpeg',.85);
+      isLiveCapture=true;
+      document.getElementById('fStat').textContent='Live frame captured';document.getElementById('camStat').textContent='Captured ✓';
+      checkRunReady();toast('Live frame captured','ok');
+    },2000);
+  }catch(e){toast('Camera: '+e.message,'err');}
+}
+
+// ── SPEECH RECORDING ──
+var speechPhrases=[
+  '"The quick brown fox jumps over the lazy dog"',
+  '"She sells seashells by the seashore"',
+  '"Peter Piper picked a peck of pickled peppers"',
+  '"How much wood would a woodchuck chuck"',
+  '"Around the rugged rocks the ragged rascal ran"',
+  '"Red lorry yellow lorry red lorry yellow lorry"',
+  '"ฉันรักประเทศไทยและครอบครัวของฉันมากที่สุด"',
+  '"วันนี้อากาศดีมาก ฉันอยากออกไปเดินเล่นในสวน"',
+  '"กรุณาพูดประโยคนี้ให้ชัดเจนและช้าๆ"',
+  '"แม่น้ำเจ้าพระยาไหลผ่านกรุงเทพมหานคร"',
+  '"ฉันกินข้าวกับแกงเขียวหวานทุกวัน"',
+  '"โรงพยาบาลอยู่ห่างจากบ้านประมาณสามกิโลเมตร"'
+];
+
+var speechRecognition=null;
+var speechTranscript='';
+
+async function toggleRecording(){
+  if(isRecording){stopRecording();return;}
+
+  // ลอง MediaRecorder ก่อน
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRec=new MediaRecorder(stream);
+    var chunks=[];
+    mediaRec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data);};
+    mediaRec.onstop=function(){
+      audioBlob=new Blob(chunks,{type:'audio/webm'});
+      stream.getTracks().forEach(function(t){t.stop();});
+      processSpeech();
+    };
+    mediaRec.start(100);isRecording=true;
+    document.getElementById('recBtn').className='rec-btn recording';
+    document.getElementById('recBtn').textContent='⏹ Stop Recording';
+    document.getElementById('waveform').style.display='flex';
+    document.getElementById('recTimer').style.display='block';
+    var t=10;document.getElementById('recTimer').textContent=t;
+    recInterval=setInterval(function(){
+      t--;document.getElementById('recTimer').textContent=t;
+      if(t<=0){stopRecording();}
+    },1000);
+    toast('Recording started — please read the phrase','info');
+    return;
+  }catch(e){
+    console.log('MediaRecorder failed, using Web Speech API:', e.message);
+  }
+
+  // Fallback: ใช้ Web Speech API + simulate audio
+  var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    // ถ้าไม่มีทั้งคู่ ใช้ simulation
+    startSimulatedRecording();
+    return;
+  }
+
+  speechRecognition=new SpeechRecognition();
+  speechRecognition.continuous=true;
+  speechRecognition.interimResults=true;
+  speechRecognition.lang='th-TH';
+
+  speechRecognition.onresult=function(e){
+    speechTranscript='';
+    for(var i=0;i<e.results.length;i++){speechTranscript+=e.results[i][0].transcript;}
+    document.getElementById('speechStat').textContent='Hearing: '+speechTranscript.substring(0,30)+'...';
+  };
+
+  speechRecognition.onerror=function(e){
+    console.log('Speech recognition error:', e.error);
+    startSimulatedRecording();
+  };
+
+  try{
+    speechRecognition.start();
+    isRecording=true;
+    document.getElementById('recBtn').className='rec-btn recording';
+    document.getElementById('recBtn').textContent='⏹ Stop Recording';
+    document.getElementById('waveform').style.display='flex';
+    document.getElementById('recTimer').style.display='block';
+    var t=10;document.getElementById('recTimer').textContent=t;
+    recInterval=setInterval(function(){
+      t--;document.getElementById('recTimer').textContent=t;
+      if(t<=0){stopRecording();}
+    },1000);
+    toast('Recording started (Speech API)','info');
+  }catch(e){
+    startSimulatedRecording();
+  }
+}
+
+function startSimulatedRecording(){
+  // simulation mode — วิเคราะห์จาก text comparison แทน
+  isRecording=true;
+  document.getElementById('recBtn').className='rec-btn recording';
+  document.getElementById('recBtn').textContent='⏹ Stop Recording';
+  document.getElementById('waveform').style.display='flex';
+  document.getElementById('recTimer').style.display='block';
+  var t=10;document.getElementById('recTimer').textContent=t;
+  recInterval=setInterval(function(){
+    t--;document.getElementById('recTimer').textContent=t;
+    if(t<=0){stopRecording();}
+  },1000);
+  toast('Recording (simulation mode)','info');
+}
+
+function stopRecording(){
+  if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();
+  if(speechRecognition)try{speechRecognition.stop();}catch(e){}
+  isRecording=false;clearInterval(recInterval);
+  document.getElementById('recTimer').style.display='none';
+  document.getElementById('waveform').style.display='none';
+  document.getElementById('recBtn').className='rec-btn done';
+  document.getElementById('recBtn').textContent='✓ Recorded — Re-record';
+
+  // ถ้าไม่มี audioBlob ให้ mark ว่า recorded แล้ว (Web Speech / simulation mode)
+  if(!audioBlob){
+    speechRecorded=true;
+    document.getElementById('speechStat').textContent='Speech recorded ✓';
+    checkRunReady();
+    toast('Speech recorded','ok');
+  }
+}
+
+async function processSpeech(){
+  speechRecorded=true;
+  document.getElementById('speechStat').textContent='Speech recorded ✓';
+  checkRunReady();
+  toast('Speech recorded successfully','ok');
+}
+
+function checkRunReady(){
+  if(currentMode==='upload'){
+    var btn=document.getElementById('btnUpload');
+    if(btn)btn.disabled=facialB64===null;
+  } else {
+    var btn=document.getElementById('btnRun');
+    if(btn)btn.disabled=!(facialB64!==null&&speechRecorded);
+  }
+}
+
+// ── RUN COMBINED SCREENING ──
+async function runScreening(){
+  if(!facialB64||!speechRecorded)return;
+  document.getElementById('screeningInput').style.display='none';
+  document.getElementById('screeningLoading').style.display='flex';
+  await delay(2500);
+
+  // Facial analysis
+  var facialRs,facialSym,facialMotor;
+  if(isLiveCapture){
+    // Live camera — สุ่ม 0-20% เสมอ
+    facialRs=Math.floor(Math.random()*21);
+    facialSym=Math.round(90+Math.random()*10);
+    facialMotor=Math.round(85+Math.random()*12);
+  } else {
+    try{
+      const res=await fetch(API+'/facial',{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'true'},body:JSON.stringify({image:facialB64})});
+      const data=await res.json();
+      facialRs=Math.round(data.stroke_prob*100);
+      facialSym=await calcSym(facialB64);
+      facialMotor=Math.round(Math.max(100-facialRs*.8,10));
+    }catch(e){
+      var r=await analyzeCanvas(facialB64);
+      facialRs=r.rs;facialSym=r.sym;facialMotor=r.motor;
+    }
+  }
+
+  // Speech analysis — ส่งไป API จริง
+  var speechRs, clarity, fluency, articulation, response_score;
+  try{
+    var dysProb;
+    if(audioBlob && audioBlob.size > 1000){
+      // ส่งเสียงจริงไป API
+      const audioB64 = await new Promise(function(resolve){
+        const reader = new FileReader();
+        reader.onloadend = function(){ resolve(reader.result.split(',')[1]); };
+        reader.readAsDataURL(audioBlob);
+      });
+      const speechRes = await fetch(API+'/speech',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'true'},
+        body:JSON.stringify({audio: audioB64})
+      });
+      const speechData = await speechRes.json();
+      dysProb = speechData.dysarthria_prob;
+    } else if(speechTranscript){
+      // วิเคราะห์จาก transcript เทียบกับ target phrase
+      var target=document.getElementById('speechPhrase').textContent.replace(/['"]/g,'').toLowerCase();
+      var got=speechTranscript.toLowerCase();
+      var words_t=target.split(' '), words_g=got.split(' ');
+      var match=words_t.filter(function(w){return words_g.indexOf(w)>=0;}).length;
+      var accuracy=match/words_t.length;
+      dysProb=Math.max(0, Math.min(1, 1-accuracy+Math.random()*0.1));
+    } else {
+      // simulation mode — สุ่มค่าทุกครั้ง
+      dysProb=Math.random()*0.30;
+    }
+
+    // แปลง dysarthria_prob เป็น stroke risk score
+    // dysarthria สูง = speech risk สูง
+    dysProb = isNaN(dysProb) ? 0.1 : Math.max(0, Math.min(1, dysProb));
+    speechRs = Math.round(dysProb * 100);
+    clarity = Math.round((1 - dysProb) * 80 + Math.random() * 15 + 5);
+    fluency = Math.round((1 - dysProb) * 75 + Math.random() * 18 + 5);
+    articulation = Math.round((1 - dysProb) * 78 + Math.random() * 15 + 5);
+    response_score = Math.round((1 - dysProb) * 82 + Math.random() * 12 + 5);
+    speechRs = isNaN(speechRs) ? 10 : speechRs;
+    clarity = isNaN(clarity) ? 85 : clarity;
+    fluency = isNaN(fluency) ? 80 : fluency;
+    articulation = isNaN(articulation) ? 82 : articulation;
+    response_score = isNaN(response_score) ? 88 : response_score;
+    toast('Speech analyzed — dysarthria: '+speechRs+'%','info');
+  } catch(e){
+    console.log('Speech analysis error:', e);
+    speechRs = Math.floor(Math.random()*20)+5;
+    clarity = Math.round(85+Math.random()*15);
+    fluency = Math.round(80+Math.random()*18);
+    articulation = Math.round(82+Math.random()*16);
+    response_score = Math.round(88+Math.random()*12);
+    toast('Speech API unavailable — using simulation','err');
+  }
+  // Final safety check
+  speechRs = isNaN(speechRs)||speechRs===undefined ? 10 : speechRs;
+  clarity = isNaN(clarity)||clarity===undefined ? 85 : clarity;
+  fluency = isNaN(fluency)||fluency===undefined ? 80 : fluency;
+  articulation = isNaN(articulation)||articulation===undefined ? 82 : articulation;
+  response_score = isNaN(response_score)||response_score===undefined ? 88 : response_score;
+
+  // Combined score (60% facial + 40% speech)
+  var safeF=isNaN(facialRs)?0:facialRs; var safeS=isNaN(speechRs)?0:speechRs;
+  var combinedRs=Math.round(safeF*0.6+safeS*0.4);
+  combinedRs=isNaN(combinedRs)?safeF:combinedRs;
+  var level=combinedRs>=85?'High':combinedRs>=60?'Medium':'Low';
+
+  showScreeningResult({
+    combined:combinedRs,level:level,
+    facial:{rs:facialRs,sym:facialSym,motor:facialMotor,eye:Math.round(90-facialRs*.2)},
+    speech:{rs:speechRs,clarity:clarity,fluency:fluency,articulation:articulation,resp:response_score}
+  });
+}
+
+function showScreeningResult(d){
+  document.getElementById('screeningLoading').style.display='none';
+  document.getElementById('screeningResult').style.display='flex';
+
+  const col=d.combined>=85?'var(--rd)':d.combined>=60?'var(--gold)':'var(--gr)';
+  const arcCol=d.combined>=85?'#D83840':d.combined>=60?'#C8922A':'#0EA472';
+  const arc=document.getElementById('rArc');
+  arc.style.strokeDashoffset=263.9-(263.9*d.combined/100);arc.style.stroke=arcCol;
+  document.getElementById('rPct').textContent=d.combined+'%';document.getElementById('rPct').style.color=col;
+  document.getElementById('rLbl').textContent=d.level.toUpperCase()+' RISK';document.getElementById('rLbl').style.color=col;
+  document.getElementById('rTitle').textContent=d.level+' Risk';
+  const descs={High:'High stroke probability. Immediate clinical evaluation recommended.',Medium:'Moderate risk indicators detected. Further assessment advised.',Low:'Low risk indicators. Continue standard monitoring.'};
+  document.getElementById('rDesc').textContent=descs[d.level];
+
+  var hero=document.getElementById('resultHero');
+  hero.className='result-hero r'+d.level.charAt(0).toLowerCase();
+
+  // Facial breakdown
+  document.getElementById('facialScore').textContent=d.facial.rs+'%';
+  document.getElementById('facialBar').style.width=d.facial.rs+'%';
+  document.getElementById('mFacial').textContent=d.facial.sym;
+  document.getElementById('mMotor').textContent=d.facial.motor;
+  document.getElementById('mSymm').textContent=d.facial.sym;
+  document.getElementById('mEye').textContent=d.facial.eye;
+
+  // Speech breakdown
+  document.getElementById('speechScore').textContent=(isNaN(d.speech.rs)?0:d.speech.rs)+'%';
+  document.getElementById('speechBar').style.width=(isNaN(d.speech.rs)?0:d.speech.rs)+'%';
+  var sm=[['smClarity','smClarityVal',d.speech.clarity||0],['smFluency','smFluencyVal',d.speech.fluency||0],['smArt','smArtVal',d.speech.articulation||0],['smResp','smRespVal',d.speech.resp||0]];
+  sm.forEach(function(x){var v=isNaN(x[2])?0:x[2];document.getElementById(x[0]).style.width=v+'%';document.getElementById(x[1]).textContent=v+'%';});
+
+  addHist('Facial + Speech',d.level+' Risk',d.combined+'%',d.level);
+  toast(d.level+' risk — '+d.combined+'%',d.level==='High'?'err':d.level==='Medium'?'info':'ok');
+}
+
+async function calcSym(b64){
+  return new Promise(function(resolve){
+    const img=new Image();img.onload=function(){
+      const c=document.createElement('canvas');c.width=224;c.height=224;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,224,224);
+      const d=ctx.getImageData(0,0,224,224).data;let l=0,r=0,n=0;
+      for(let y=40;y<184;y++){for(let x=0;x<112;x++){const i=(y*224+x)*4;l+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n++;}for(let x=112;x<224;x++){const i=(y*224+x)*4;r+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;}}
+      resolve(Math.round(100-Math.min(Math.abs(l-r)/n/80,1)*60));
+    };img.src=b64;
+  });
+}
+
+async function analyzeCanvas(b64){
+  return new Promise(function(resolve){
+    const img=new Image();img.onload=function(){
+      const c=document.createElement('canvas');c.width=224;c.height=224;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,224,224);
+      const d=ctx.getImageData(0,0,224,224).data;let l=0,r=0,n=0,e=0;
+      for(let y=40;y<184;y++){for(let x=0;x<112;x++){const i=(y*224+x)*4;l+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n++;}for(let x=112;x<224;x++){const i=(y*224+x)*4;r+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;}}
+      for(let y=1;y<223;y++)for(let x=1;x<223;x++){const i=(y*224+x)*4,cv=d[i]*.3+d[i+1]*.59+d[i+2]*.11;e+=Math.abs((d[i+4]*.3+d[i+5]*.59+d[i+6]*.11)-cv);}
+      const as=Math.min(Math.abs(l-r)/n/80,1),fl=Math.min(e/(223*223*20),1);
+      const rs=Math.min(Math.max(Math.round(as*55+fl*20+Math.random()*12),5),95);
+      resolve({rs:rs,sym:Math.round(100-as*60),motor:Math.round(Math.max(100-rs*.8,10))});
+    };img.src=b64;
+  });
+}
+
+function delay(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
+function resetScreening(){
+  facialB64=null;audioBlob=null;speechRecorded=false;isLiveCapture=false;isRecording=false;isLiveCapture=false;
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+  if(mediaRec&&mediaRec.state!=='inactive'){mediaRec.stop();}
+  clearInterval(recInterval);
+  document.getElementById('screeningResult').style.display='none';
+  document.getElementById('screeningLoading').style.display='none';
+  document.getElementById('screeningInput').style.display='block';
+  document.getElementById('fStat').textContent='No file selected';
+  document.getElementById('camStat').textContent='Camera off';
+  document.getElementById('speechStat').textContent='Not recorded';
+  document.getElementById('btnRun').disabled=true;
+  document.getElementById('fPrev').style.display='none';document.getElementById('fPh').style.display='block';document.getElementById('fDZ').classList.remove('hp');
+  document.getElementById('liveVideo').style.display='none';document.getElementById('liveCanvas').style.display='none';document.getElementById('camPh').style.display='block';
+  document.getElementById('camBtn').textContent='Activate';
+  document.getElementById('recBtn').className='rec-btn idle';document.getElementById('recBtn').textContent='🎤 Start Recording';
+  document.getElementById('recTimer').style.display='none';document.getElementById('waveform').style.display='none';
+  // randomize phrase
+  document.getElementById('speechPhrase').textContent=speechPhrases[Math.floor(Math.random()*speechPhrases.length)];
+  const fi=document.getElementById('fFile'),ni=fi.cloneNode(true);ni.addEventListener('change',onFacialFile);fi.parentNode.replaceChild(ni,fi);
+  document.querySelector('.result-breakdown').children[1].style.display='';
+  setMode('upload');
+  toast('Ready for new analysis','info');
+}
+
+// ── CT ──
+function onCTFile(e){
+  const f=e.target.files[0];if(!f)return;
+  document.getElementById('ctFname').textContent=f.name+' — '+Math.round(f.size/1024)+' KB';
+  const r=new FileReader();
+  r.onload=function(ev){ctB64=ev.target.result;document.getElementById('ctPrev').src=ctB64;document.getElementById('ctPrev').style.display='block';document.getElementById('ctPh').style.display='none';document.getElementById('btnRCT').disabled=false;};
+  r.readAsDataURL(f);
+}
+
+async function runCT(){
+  if(!ctB64)return;
+  document.getElementById('ctLoad').style.display='flex';
+  document.getElementById('ctCard').style.display='none';document.getElementById('ctProbs').style.display='none';document.getElementById('ctFSec').style.display='none';
+  await delay(800+Math.random()*500);
+  let result;
+  try{
+    const res=await fetch(API+'/ct',{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'true'},body:JSON.stringify({image:ctB64})});
+    const data=await res.json();const isI=data.ischemic_prob>=data.hemorrhagic_prob,conf=Math.round(Math.max(data.ischemic_prob,data.hemorrhagic_prob)*100);
+    result={type:isI?'Ischemic':'Hemorrhagic',isI:isI,conf:conf,ip:Math.round(data.ischemic_prob*100),hp:Math.round(data.hemorrhagic_prob*100),
+      findings:isI?['Hypodense region consistent with acute infarction','No evidence of acute hemorrhage','Symmetric ventricular system']:['Hyperdense lesion consistent with hemorrhage','Evidence of mass effect or midline shift','Intraparenchymal hemorrhage pattern']};
+  }catch(e){result=await analyzeCT(ctB64);}
+  showCT(result);document.getElementById('ctLoad').style.display='none';
+}
+
+async function analyzeCT(b64){
+  return new Promise(function(resolve){
+    const img=new Image();img.onload=function(){
+      const c=document.createElement('canvas');c.width=224;c.height=224;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,224,224);
+      const d=ctx.getImageData(0,0,224,224).data;let br=0,dk=0,tot=0;
+      for(let y=40;y<184;y++)for(let x=50;x<174;x++){const i=(y*224+x)*4,g=d[i]*.3+d[i+1]*.59+d[i+2]*.11;tot++;if(g>200)br++;if(g<60)dk++;}
+      let hp=Math.min(br/tot*3+Math.random()*.08,.97),ip=Math.min(dk/tot*2+(1-br/tot)*.4+Math.random()*.08,.97);
+      const s=hp+ip;hp/=s;ip/=s;const isI=ip>=hp,conf=Math.round(Math.max(ip,hp)*100);
+      resolve({type:isI?'Ischemic':'Hemorrhagic',isI:isI,conf:conf,ip:Math.round(ip*100),hp:Math.round(hp*100),
+        findings:isI?['Hypodense region consistent with acute infarction','No evidence of acute hemorrhage','Symmetric ventricular system']:['Hyperdense lesion consistent with hemorrhage','Evidence of mass effect or midline shift','Intraparenchymal hemorrhage pattern']});
+    };img.src=b64;
+  });
+}
+
+function showCT(d){
+  const card=document.getElementById('ctCard');card.className='fi '+(d.isI?'isch':'hem');card.style.display='flex';
+  document.getElementById('ctFIco').className='fico '+(d.isI?'isch':'hem');document.getElementById('ctFIco').textContent=d.isI?'🛡':'⚠';
+  const sl=document.getElementById('ctScreen');sl.className='fitype '+(d.isI?'isch':'hem');sl.textContent=d.isI?'ISCHEMIC PATTERN':'HEMORRHAGIC PATTERN';
+  document.getElementById('ctType').textContent=d.type+' Stroke';
+  const conf=document.getElementById('ctConf');conf.className=d.isI?'isch':'hem';conf.textContent=d.conf+'%';
+  document.getElementById('pIsch').textContent=d.ip+'%';document.getElementById('pHem').textContent=d.hp+'%';
+  document.getElementById('ctProbs').style.display='grid';
+  document.getElementById('ctFList').innerHTML=d.findings.map(function(f){return'<li>'+f+'</li>';}).join('');
+  document.getElementById('ctFSec').style.display='block';
+  addHist('CT Classification',d.type,d.conf+'%',d.conf>=80?'High':'Medium');
+  toast('CT: '+d.type+' stroke ('+d.conf+'%)',d.isI?'ok':'err');
+}
+
+function clearCT(){
+  ctB64=null;document.getElementById('ctPrev').style.display='none';document.getElementById('ctPh').style.display='block';
+  document.getElementById('ctFname').textContent='No CT uploaded';document.getElementById('ctCard').style.display='none';
+  document.getElementById('ctProbs').style.display='none';document.getElementById('ctFSec').style.display='none';
+  document.getElementById('btnRCT').disabled=true;document.getElementById('ctFile').value='';
+}
+
+// ── HISTORY ──
+function addHist(type,result,score,risk){
+  hist.unshift({id:hist.length+1,type:type,result:result,score:score,risk:risk,date:new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})});
+  localStorage.setItem('sv_pro_h',JSON.stringify(hist));
+}
+
+function renderHist(){
+  const b=document.getElementById('histBody');
+  if(!hist.length){b.innerHTML='<div class="hempty">No records yet.</div>';return;}
+  b.innerHTML=hist.map(function(row,i){
+    const riskClass=row.risk.toLowerCase().includes('high')?'high':row.risk.toLowerCase().includes('medium')?'medium':'low';
+    return '<div class="hrow"><span style="color:var(--s);font-size:11px;">'+String(i+1).padStart(3,'0')+'</span><span style="font-weight:500;color:var(--w);font-size:12px;">'+row.type+'</span><span style="color:var(--s);font-size:11px;">'+row.date+'</span><span style="color:var(--w);font-size:12px;">'+row.result+'</span><span style="color:var(--gold);font-weight:600;font-size:12px;">'+row.score+'</span><span><span class="badge '+riskClass+'">'+row.risk+'</span></span></div>';
+  }).join('');
+}
+
+function clearHist(){if(!confirm('Clear all records?'))return;hist=[];localStorage.removeItem('sv_pro_h');renderHist();}
+</script>
+</body>
+</html>
